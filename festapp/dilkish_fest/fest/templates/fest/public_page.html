@@ -1,0 +1,61 @@
+{% extends 'fest/base.html' %}
+{% block content %}
+<div class="card">
+    {% if team1 and team2 %}
+    <div class="scoreboard">
+        <div class="scoreboard-team">
+            <h2>{{ team1.name }}</h2>
+            <p>{{ team1.get_total_score }}</p>
+        </div>
+        <div class="scoreboard-vs">VS</div>
+        <div class="scoreboard-team">
+            <h2>{{ team2.name }}</h2>
+            <p>{{ team2.get_total_score }}</p>
+        </div>
+    </div>
+    {% else %}
+    <p style="text-align: center;">Scoreboard teams not configured yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3 class="form-title">Find Program Results</h3>
+    <form action="{% url 'program_results' %}" method="GET">
+        <div class="form-group">
+            <select id="category-select" name="category" required>
+                <option value="">-- Select Category --</option>
+                {% for category in categories %}
+                <option value="{{ category.name }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <select id="program-select" name="program" required>
+                <option value="">-- Select Program (Select Category First) --</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn">View Results</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('category-select').addEventListener('change', function() {
+        const category = this.value;
+        const programSelect = document.getElementById('program-select');
+        programSelect.innerHTML = '<option value="">Loading...</option>';
+
+        if (category) {
+            fetch(`/ajax/load-programs/?category=${category}`)
+                .then(response => response.json())
+                .then(data => {
+                    programSelect.innerHTML = '<option value="">-- Select Program --</option>';
+                    data.forEach(program => {
+                        programSelect.innerHTML += `<option value="${program.id}">${program.name}</option>`;
+                    });
+                });
+        } else {
+            programSelect.innerHTML = '<option value="">-- Select Program (Select Category First) --</option>';
+        }
+    });
+</script>
+{% endblock %}

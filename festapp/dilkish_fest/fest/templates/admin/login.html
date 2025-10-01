@@ -1,0 +1,12 @@
+{% extends "admin/login.html" %}
+{% load i18n %}
+
+{% block content %}
+    {# This renders the original login form #}
+    {{ block.super }}
+
+    {# This adds our custom link underneath it #}
+    <div style="text-align: center; margin-top: 1rem;">
+        <a href="{% url 'public_page' %}">← {% translate 'Back to Home' %}</a>
+    </div>
+{% endblock %}
